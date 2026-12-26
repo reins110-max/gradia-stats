@@ -3,99 +3,209 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gradia 個人成績表（V3対応）</title>
+  <title>Gradia 個人成績一覧</title>
   <style>
     :root {
       --primary: #1a4d2e;
       --accent: #e8f3ec;
-      --border: #d0d7de;
-      --text: #24292f;
-      --bg: #f6f8fa;
+      --border: #d8dee4;
+      --text: #1f2328;
+      --muted: #57606a;
+      --bg: #f4f7f5;
+      --card: #ffffff;
     }
+    * { box-sizing: border-box; }
     body {
-      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
       margin: 0;
-      padding: 20px;
-    }
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
-    h1 {
-      font-size: 1.5rem;
-      color: var(--primary);
-      margin: 0 0 8px;
-      border-bottom: 2px solid var(--primary);
-      padding-bottom: 8px;
-    }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-    }
-    .tab-btn {
-      padding: 8px 18px;
-      border: 1px solid var(--border);
-      background: #f6f8fa;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      background: var(--bg);
       color: var(--text);
+      -webkit-text-size-adjust: 100%;
     }
-    .tab-btn.active {
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    header {
       background: var(--primary);
       color: #fff;
-      border-color: var(--primary);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+    }
+    header p {
+      margin: 0;
+      font-size: 0.82rem;
+      opacity: 0.9;
     }
     .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .seg {
+      display: flex;
+      background: #e6ece8;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+    .seg button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .subbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
-      font-size: 0.85rem;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
     }
-    .btn {
-      padding: 6px 12px;
-      border: 1px solid var(--primary);
+    .subbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    select, .chip-btn {
+      border: 1px solid var(--border);
       background: #fff;
-      color: var(--primary);
-      border-radius: 6px;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
       cursor: pointer;
-      font-weight: bold;
     }
-    .btn:hover {
+    .chip-btn.active {
+      border-color: var(--primary);
       background: var(--accent);
+      color: var(--primary);
     }
     .status {
-      font-size: 0.85rem;
-      color: #57606a;
-      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
     }
+
+    /* カード表示（スマホ既定） */
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .player-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+    .player-no {
+      display: inline-block;
+      background: var(--accent);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .kpi {
+      background: #f8faf9;
+      border-radius: 8px;
+      padding: 8px 4px;
+    }
+    .kpi .label { font-size: 0.7rem; color: var(--muted); }
+    .kpi .val { font-size: 1rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    details.detail {
+      margin-top: 8px;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+    details.detail summary {
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+    }
+    .detail-item {
+      background: #f6f8fa;
+      padding: 5px 7px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* テーブル表示 */
     .table-wrap {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
       overflow-x: auto;
-      max-height: 75vh;
     }
     table {
       width: 100%;
       border-collapse: collapse;
       white-space: nowrap;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
     th, td {
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-bottom: 1px solid var(--border);
       text-align: right;
     }
@@ -103,181 +213,126 @@
       background: var(--accent);
       color: var(--primary);
       cursor: pointer;
-      user-select: none;
       position: sticky;
       top: 0;
-      z-index: 1;
+      z-index: 2;
     }
-    th:hover {
-      background: #d5e8dc;
-    }
-    th:nth-child(1), td:nth-child(1),
-    th:nth-child(2), td:nth-child(2) {
+    th.sticky-col, td.sticky-col {
+      position: sticky;
+      left: 0;
       text-align: left;
+      z-index: 3;
     }
-    tr:hover td {
-      background: #f9fbfa;
+    td.sticky-col { background: #fff; font-weight: 700; }
+    th.sticky-col { background: var(--accent); z-index: 4; }
+    .hidden { display: none; }
+
+    details.admin {
+      margin-top: 18px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
     }
-    .sort-mark {
-      margin-left: 3px;
-      font-size: 0.7rem;
-    }
-    .hidden {
-      display: none;
-    }
-    details {
-      margin-bottom: 14px;
-      background: #f6f8fa;
+    details.admin input {
+      width: 100%;
+      margin: 4px 0 8px;
+      padding: 6px 8px;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 10px 14px;
-      font-size: 0.85rem;
-    }
-    details input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 6px 8px;
-      margin: 4px 0 10px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
     }
   </style>
 </head>
 <body>
+<div class="app">
+  <header>
+    <h1>⚾ Gradia 個人成績</h1>
+    <p>スマホ閲覧向け表示（タップで詳細・並び替え切替対応）</p>
+  </header>
 
-<div class="container">
-  <h1>⚾ Gradia 個人成績一覧（V3対応）</h1>
-
-  <details>
-    <summary><strong>Googleスプレッドシート（公開CSV）から読み込む設定</strong></summary>
-    <label>野手CSV URL（V3）
-      <input id="batting-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv">
-    </label>
-    <label>投手CSV URL（V3）
-      <input id="pitching-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv">
-    </label>
-    <button class="btn" onclick="loadFromUrls()">CSVを読み込み</button>
-    <button class="btn" onclick="resetToSample()">サンプルに戻す</button>
-  </details>
-
-  <div class="toolbar">
-    <div class="tabs">
-      <button id="tab-batting" class="tab-btn active" onclick="switchTab('batting')">野手成績（18列＋指標）</button>
-      <button id="tab-pitching" class="tab-btn" onclick="switchTab('pitching')">投手成績（23列＋指標）</button>
+  <div class="controls">
+    <div class="seg">
+      <button id="tab-batting" class="active" onclick="switchTab('batting')">野手</button>
+      <button id="tab-pitching" onclick="switchTab('pitching')">投手</button>
     </div>
-    <div class="controls">
-      <label>防御率基準:
-        <select id="era-innings" onchange="recalcAndRender()">
-          <option value="7" selected>7回制</option>
-          <option value="9">9回制</option>
-        </select>
+    <select id="era-innings" onchange="recalcAndRender()" aria-label="防御率基準">
+      <option value="7" selected>7回制</option>
+      <option value="9">9回制</option>
+    </select>
+  </div>
+
+  <div class="subbar">
+    <div class="subbar-group">
+      <button id="view-cards" class="chip-btn active" onclick="setView('cards')">カード</button>
+      <button id="view-table" class="chip-btn" onclick="setView('table')">表</button>
+      <button id="cols-toggle" class="chip-btn" onclick="toggleAllCols()">全項目表示: OFF</button>
+    </div>
+    <div class="subbar-group">
+      <label>並び替え:
+        <select id="sort-select" onchange="onSortSelect()"></select>
       </label>
     </div>
   </div>
 
-  <div id="status" class="status">表示中: V3サンプルデータ（2026/12/6 試合ベース）。見出しクリックで昇順・降順ソート。</div>
+  <div id="status" class="status">読み込み中...</div>
 
-  <div id="batting" class="table-wrap">
-    <table id="batting-table">
-      <thead></thead>
-      <tbody></tbody>
-    </table>
+  <div id="cards-view" class="cards"></div>
+  <div id="table-view" class="table-wrap hidden">
+    <table id="stats-table"><thead></thead><tbody></tbody></table>
   </div>
 
-  <div id="pitching" class="table-wrap hidden">
-    <table id="pitching-table">
-      <thead></thead>
-      <tbody></tbody>
-    </table>
-  </div>
+  <details class="admin">
+    <summary>管理者用：CSV URL設定</summary>
+    <label>野手CSV URL <input id="batting-url" type="url"></label>
+    <label>投手CSV URL <input id="pitching-url" type="url"></label>
+    <button class="chip-btn" onclick="loadFromUrls()">再読み込み</button>
+  </details>
 </div>
 
 <script>
-  // 任意：あらかじめ公開CSV URLを入れておくと起動時に自動取得します
   const DEFAULT_BATTING_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTJWwO9sBFzzt_JyuulvY-5-kSzMzGRhAvoBYSKOEFA8MWTN-qGsEcWVyE8qNSwPfGYjOE2IhWymoDw/pub?gid=1594663999&single=true&output=csv";
   const DEFAULT_PITCHING_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQrqlXlwCXUZMLvjvHahl2jqi0E3QQm3Gl0ga3Z-QmaNwvaqAB_obll66yUSyy-sjGALB-T9l6MAoHZ/pub?gid=918863688&single=true&output=csv";
 
-  const SAMPLE_BATTING_CSV = `no,name,games,ab,hits,hr,rbi,sb,bb,so,runs,singles,doubles,triples,hbp,cs,sh,sf
-1,小菅,1,3,1,0,0,0,1,1,1,1,0,0,1,0,0,0
-2,北原,1,3,1,0,1,0,1,1,0,0,0,1,1,0,0,0
-3,菊地,1,4,1,0,0,1,0,0,1,1,0,0,0,0,0,0
-4,鈴木,1,4,1,0,1,0,0,0,1,1,0,0,0,0,0,0
-5,田村,1,2,1,0,0,0,1,0,0,1,0,0,0,0,0,0
-6,松山,1,2,1,0,0,0,1,0,0,1,0,0,0,0,0,0
-7,鍵山,1,3,0,0,0,0,0,3,0,0,0,0,0,0,0,0
-8,中野,1,3,0,0,0,0,0,1,0,0,0,0,0,0,0,0
-9,清水,1,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0`;
-
-  const SAMPLE_PITCHING_CSV = `no,name,games,win,loss,ip,so,bb,er,bf,pitches,balls,strikes,h,r,hbp,ibb,wp,bk,hr_allowed,sb_allowed,cs_allowed,pickoffs
-1,菊地,1,0,1,7.0,3,7,6,33,119,54,65,5,6,2,0,1,0,0,2,0,0`;
-
-  const BATTING_COLUMNS = [
-    { key: "no", label: "背番号" },
-    { key: "name", label: "選手名" },
+  const BATTING_COLS = [
+    { key: "no", label: "背番", sticky: true },
+    { key: "name", label: "選手", sticky: true },
+    { key: "avg", label: "打率", fmt: r => r.toFixed(3).replace(/^0/, ""), compact: true },
+    { key: "ops", label: "OPS", fmt: r => r.toFixed(3).replace(/^0/, ""), compact: true },
+    { key: "ab", label: "打数", compact: true },
+    { key: "hits", label: "安打", compact: true },
+    { key: "hr", label: "本", compact: true },
+    { key: "rbi", label: "打点", compact: true },
+    { key: "sb", label: "盗", compact: true },
     { key: "games", label: "試合" },
-    { key: "avg", label: "打率", fmt: v => formatRate(v) },
-    { key: "obp", label: "出塁率", fmt: v => formatRate(v) },
-    { key: "slg", label: "長打率", fmt: v => formatRate(v) },
-    { key: "ops", label: "OPS", fmt: v => formatRate(v) },
-    { key: "ab", label: "打数" },
-    { key: "hits", label: "安打" },
-    { key: "singles", label: "単打" },
-    { key: "doubles", label: "二塁打" },
-    { key: "triples", label: "三塁打" },
-    { key: "hr", label: "本塁打" },
-    { key: "rbi", label: "打点" },
-    { key: "runs", label: "得点" },
-    { key: "sb", label: "盗塁" },
-    { key: "cs", label: "盗塁刺" },
-    { key: "bb", label: "四死球" },
-    { key: "hbp", label: "死球" },
-    { key: "sh", label: "犠打" },
-    { key: "sf", label: "犠飛" },
-    { key: "so", label: "三振" }
+    { key: "obp", label: "出塁", fmt: r => r.toFixed(3).replace(/^0/, "") },
+    { key: "slg", label: "長打", fmt: r => r.toFixed(3).replace(/^0/, "") },
+    { key: "singles", label: "単" }, { key: "doubles", label: "二" }, { key: "triples", label: "三" },
+    { key: "runs", label: "得点" }, { key: "cs", label: "盗刺" }, { key: "bb", label: "四死" },
+    { key: "hbp", label: "死球" }, { key: "sh", label: "犠打" }, { key: "sf", label: "犠飛" }, { key: "so", label: "三振" }
   ];
 
-  const PITCHING_COLUMNS = [
-    { key: "no", label: "背番号" },
-    { key: "name", label: "選手名" },
-    { key: "games", label: "登板" },
-    { key: "era", label: "防御率", fmt: v => v.toFixed(2) },
-    { key: "whip", label: "WHIP", fmt: v => v.toFixed(2) },
-    { key: "win", label: "勝" },
-    { key: "loss", label: "敗" },
-    { key: "ip", label: "投球回", fmt: v => v.toFixed(1) },
-    { key: "bf", label: "打者" },
-    { key: "pitches", label: "投球数" },
-    { key: "strikes", label: "球数(S)" },
-    { key: "balls", label: "球数(B)" },
-    { key: "strikePct", label: "S率%", fmt: v => v.toFixed(1) },
-    { key: "h", label: "被安打" },
-    { key: "hr_allowed", label: "被本塁打" },
-    { key: "r", label: "失点" },
-    { key: "er", label: "自責点" },
-    { key: "so", label: "奪三振" },
-    { key: "bb", label: "四死球" },
-    { key: "hbp", label: "与死球" },
-    { key: "ibb", label: "敬遠" },
-    { key: "wp", label: "暴投" },
-    { key: "bk", label: "ボーク" },
-    { key: "sb_allowed", label: "被盗塁" },
-    { key: "cs_allowed", label: "盗塁刺" },
-    { key: "pickoffs", label: "牽制刺" }
+  const PITCHING_COLS = [
+    { key: "no", label: "背番", sticky: true },
+    { key: "name", label: "選手", sticky: true },
+    { key: "era", label: "防御率", fmt: r => r.toFixed(2), compact: true },
+    { key: "whip", label: "WHIP", fmt: r => r.toFixed(2), compact: true },
+    { key: "ip", label: "回", fmt: r => r.toFixed(1), compact: true },
+    { key: "so", label: "奪三振", compact: true },
+    { key: "bb", label: "四死", compact: true },
+    { key: "er", label: "自責", compact: true },
+    { key: "games", label: "登板" }, { key: "win", label: "勝" }, { key: "loss", label: "敗" },
+    { key: "bf", label: "打者" }, { key: "pitches", label: "球数" }, { key: "strikes", label: "S" },
+    { key: "balls", label: "B" }, { key: "strikePct", label: "S%", fmt: r => r.toFixed(1) },
+    { key: "h", label: "被安" }, { key: "hr_allowed", label: "被本" }, { key: "r", label: "失点" },
+    { key: "hbp", label: "与死" }, { key: "ibb", label: "敬遠" }, { key: "wp", label: "暴投" },
+    { key: "bk", label: "ボーク" }, { key: "sb_allowed", label: "被盗" }, { key: "cs_allowed", label: "盗刺" },
+    { key: "pickoffs", label: "牽制" }
   ];
 
-  let rawBatting = [];
-  let rawPitching = [];
-  let calcBatting = [];
-  let calcPitching = [];
-  let currentTab = "batting";
-  let sortState = {
-    batting: { key: "avg", asc: false },
-    pitching: { key: "era", asc: true }
-  };
-
-  function formatRate(val) {
-    return val.toFixed(3).replace(/^0/, "");
-  }
+  let rawBatting = [], rawPitching = [], calcBatting = [], calcPitching = [];
+  let tab = "batting", view = "cards", allCols = false;
+  let sortState = { batting: { key: "ops", asc: false }, pitching: { key: "era", asc: true } };
 
   function parseCsv(text) {
     const lines = text.trim().split(/\r?\n/).filter(Boolean);
@@ -287,156 +342,170 @@
       const cols = line.split(",").map(c => c.trim());
       const row = {};
       headers.forEach((h, i) => {
-        const val = cols[i] ?? "";
-        row[h] = (h === "name") ? val : (val === "" || isNaN(Number(val)) ? val : Number(val));
+        const v = cols[i] ?? "";
+        row[h] = h === "name" ? v : (v === "" || isNaN(Number(v)) ? v : Number(v));
       });
       return row;
     });
   }
 
   function enrichData() {
-    const inningsBase = Number(document.getElementById("era-innings").value) || 7;
-
+    const base = Number(document.getElementById("era-innings").value) || 7;
     calcBatting = rawBatting.map(p => {
-      const ab = Number(p.ab) || 0;
-      const hits = Number(p.hits) || 0;
-      const singles = Number(p.singles) || 0;
-      const doubles = Number(p.doubles) || 0;
-      const triples = Number(p.triples) || 0;
-      const hr = Number(p.hr) || 0;
-      const bb = Number(p.bb) || 0;
-      const hbp = Number(p.hbp) || 0;
-      const sf = Number(p.sf) || 0;
-
-      const totalBases = (singles + doubles + triples + hr > 0)
-        ? singles + doubles * 2 + triples * 3 + hr * 4
-        : hits + hr * 3;
-      const avg = ab > 0 ? hits / ab : 0;
-      const obpDenom = ab + bb + hbp + sf;
-      const obp = obpDenom > 0 ? (hits + bb + hbp) / obpDenom : 0;
-      const slg = ab > 0 ? totalBases / ab : 0;
-      const ops = obp + slg;
-      return { ...p, avg, obp, slg, ops };
+      const ab = +p.ab || 0, hits = +p.hits || 0;
+      const tb = (+p.singles || 0) + (+p.doubles || 0)*2 + (+p.triples || 0)*3 + (+p.hr || 0)*4 || (hits + (+p.hr || 0)*3);
+      const avg = ab ? hits / ab : 0;
+      const den = ab + (+p.bb || 0) + (+p.hbp || 0) + (+p.sf || 0);
+      const obp = den ? (hits + (+p.bb || 0) + (+p.hbp || 0)) / den : 0;
+      const slg = ab ? tb / ab : 0;
+      return { ...p, avg, obp, slg, ops: obp + slg };
     });
-
     calcPitching = rawPitching.map(p => {
-      const ip = Number(p.ip) || 0;
-      const er = Number(p.er) || 0;
-      const h = Number(p.h) || 0;
-      const bb = Number(p.bb) || 0;
-      const pitches = Number(p.pitches) || 0;
-      const strikes = Number(p.strikes) || 0;
-      const era = ip > 0 ? (er * inningsBase) / ip : 0;
-      const whip = ip > 0 ? (h + bb) / ip : 0;
-      const strikePct = pitches > 0 ? (strikes / pitches) * 100 : 0;
-      return { ...p, era, whip, strikePct };
+      const ip = +p.ip || 0, pitches = +p.pitches || 0;
+      return {
+        ...p,
+        era: ip ? ((+p.er || 0) * base) / ip : 0,
+        whip: ip ? ((+p.h || 0) + (+p.bb || 0)) / ip : 0,
+        strikePct: pitches ? ((+p.strikes || 0) / pitches) * 100 : 0
+      };
     });
   }
 
-  function sortArray(arr, type) {
-    const { key, asc } = sortState[type];
+  function syncSortSelect() {
+    const cols = tab === "batting" ? BATTING_COLS : PITCHING_COLS;
+    const sel = document.getElementById("sort-select");
+    const st = sortState[tab];
+    sel.innerHTML = cols.filter(c => c.key !== "no").map(c =>
+      `<option value="${c.key}" ${st.key === c.key ? "selected" : ""}>${c.label}（${st.asc ? "昇順" : "降順"}）</option>`
+    ).join("");
+  }
+
+  function onSortSelect() {
+    const key = document.getElementById("sort-select").value;
+    const st = sortState[tab];
+    if (st.key === key) st.asc = !st.asc;
+    else { st.key = key; st.asc = ["era","whip","name"].includes(key); }
+    recalcAndRender();
+  }
+
+  function sortData(arr) {
+    const { key, asc } = sortState[tab];
     arr.sort((a, b) => {
-      const va = a[key] ?? (typeof b[key] === "string" ? "" : 0);
-      const vb = b[key] ?? (typeof a[key] === "string" ? "" : 0);
-      if (typeof va === "string" || typeof vb === "string") {
-        return asc ? String(va).localeCompare(String(vb), "ja") : String(vb).localeCompare(String(va), "ja");
-      }
+      const va = a[key] ?? 0, vb = b[key] ?? 0;
+      if (typeof va === "string" || typeof vb === "string") return asc ? String(va).localeCompare(String(vb),"ja") : String(vb).localeCompare(String(va),"ja");
       return asc ? va - vb : vb - va;
     });
   }
 
-  function renderTable(type, columns, data) {
-    const table = document.getElementById(`${type}-table`);
-    const thead = table.querySelector("thead");
-    const tbody = table.querySelector("tbody");
-    const state = sortState[type];
-
-    thead.innerHTML = "<tr>" + columns.map(col => {
-      const mark = state.key === col.key ? (state.asc ? "▲" : "▼") : "";
-      return `<th data-key="${col.key}">${col.label}<span class="sort-mark">${mark}</span></th>`;
-    }).join("") + "</tr>";
-
-    thead.querySelectorAll("th").forEach(th => {
-      th.addEventListener("click", () => {
-        const key = th.dataset.key;
-        if (state.key === key) {
-          state.asc = !state.asc;
-        } else {
-          state.key = key;
-          state.asc = (key === "era" || key === "whip" || key === "no" || key === "name");
-        }
-        recalcAndRender();
-      });
-    });
-
-    tbody.innerHTML = data.map(row => {
-      return "<tr>" + columns.map(col => {
-        const val = row[col.key];
-        if (val === undefined || val === null || val === "") return "<td>-</td>";
-        const display = (typeof val === "number" && col.fmt) ? col.fmt(val) : val;
-        const isBold = ["avg", "ops", "era", "whip"].includes(col.key);
-        return `<td>${isBold ? `<strong>${display}</strong>` : display}</td>`;
-      }).join("") + "</tr>";
+  function renderCards(data, cols) {
+    const wrap = document.getElementById("cards-view");
+    wrap.innerHTML = data.map(p => {
+      const kpis = tab === "batting"
+        ? [["打率", (p.avg||0).toFixed(3).replace(/^0/,"")], ["OPS", (p.ops||0).toFixed(3).replace(/^0/,"")], ["安打", p.hits ?? 0], ["打点", p.rbi ?? 0]]
+        : [["防御率", (p.era||0).toFixed(2)], ["WHIP", (p.whip||0).toFixed(2)], ["投球回", (p.ip||0).toFixed(1)], ["奪三振", p.so ?? 0]];
+      const details = cols.filter(c => !c.sticky).map(c => {
+        const v = p[c.key];
+        const disp = (typeof v === "number" && c.fmt) ? c.fmt(v) : (v ?? "-");
+        return `<div class="detail-item"><span>${c.label}</span><strong>${disp}</strong></div>`;
+      }).join("");
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div class="player-name"><span class="player-no">#${p.no ?? "-"}</span>${p.name ?? ""}</div>
+            <div class="card-meta">${tab === "batting" ? `${p.games ?? 0}試合 / ${p.ab ?? 0}打数` : `${p.games ?? 0}登板 / ${p.pitches ?? 0}球`}</div>
+          </div>
+          <div class="kpis">
+            ${kpis.map(([l,v]) => `<div class="kpi"><div class="label">${l}</div><div class="val">${v}</div></div>`).join("")}
+          </div>
+          <details class="detail">
+            <summary>全項目を見る</summary>
+            <div class="detail-grid">${details}</div>
+          </details>
+        </div>`;
     }).join("");
+  }
+
+  function renderTable(data, cols) {
+    const visible = allCols ? cols : cols.filter(c => c.sticky || c.compact);
+    const tbl = document.getElementById("stats-table");
+    const st = sortState[tab];
+    tbl.querySelector("thead").innerHTML = "<tr>" + visible.map(c => {
+      const mark = st.key === c.key ? (st.asc ? "▲" : "▼") : "";
+      return `<th class="${c.sticky ? "sticky-col" : ""}" onclick="clickSort('${c.key}')">${c.label}${mark}</th>`;
+    }).join("") + "</tr>";
+    tbl.querySelector("tbody").innerHTML = data.map(p => "<tr>" + visible.map(c => {
+      const v = p[c.key];
+      const disp = (typeof v === "number" && c.fmt) ? c.fmt(v) : (v ?? "-");
+      return `<td class="${c.sticky ? "sticky-col" : ""}">${disp}</td>`;
+    }).join("") + "</tr>").join("");
+  }
+
+  function clickSort(key) {
+    const st = sortState[tab];
+    if (st.key === key) st.asc = !st.asc;
+    else { st.key = key; st.asc = ["era","whip","no","name"].includes(key); }
+    recalcAndRender();
   }
 
   function recalcAndRender() {
     enrichData();
-    sortArray(calcBatting, "batting");
-    sortArray(calcPitching, "pitching");
-    renderTable("batting", BATTING_COLUMNS, calcBatting);
-    renderTable("pitching", PITCHING_COLUMNS, calcPitching);
+    syncSortSelect();
+    const data = tab === "batting" ? calcBatting : calcPitching;
+    const cols = tab === "batting" ? BATTING_COLS : PITCHING_COLS;
+    sortData(data);
+    renderCards(data, cols);
+    renderTable(data, cols);
   }
 
-  function switchTab(tab) {
-    currentTab = tab;
-    document.getElementById("tab-batting").classList.toggle("active", tab === "batting");
-    document.getElementById("tab-pitching").classList.toggle("active", tab === "pitching");
-    document.getElementById("batting").classList.toggle("hidden", tab !== "batting");
-    document.getElementById("pitching").classList.toggle("hidden", tab !== "pitching");
-  }
-
-  function resetToSample() {
-    rawBatting = parseCsv(SAMPLE_BATTING_CSV);
-    rawPitching = parseCsv(SAMPLE_PITCHING_CSV);
+  function switchTab(t) {
+    tab = t;
+    document.getElementById("tab-batting").classList.toggle("active", t === "batting");
+    document.getElementById("tab-pitching").classList.toggle("active", t === "pitching");
     recalcAndRender();
-    document.getElementById("status").textContent = "表示中: V3サンプルデータ（2026/12/6 試合ベース）。見出しクリックで昇順・降順ソート。";
+  }
+
+  function setView(v) {
+    view = v;
+    document.getElementById("view-cards").classList.toggle("active", v === "cards");
+    document.getElementById("view-table").classList.toggle("active", v === "table");
+    document.getElementById("cards-view").classList.toggle("hidden", v !== "cards");
+    document.getElementById("table-view").classList.toggle("hidden", v !== "table");
+  }
+
+  function toggleAllCols() {
+    allCols = !allCols;
+    const btn = document.getElementById("cols-toggle");
+    btn.textContent = `全項目表示: ${allCols ? "ON" : "OFF"}`;
+    btn.classList.toggle("active", allCols);
+    if (view !== "table") setView("table");
+    recalcAndRender();
   }
 
   async function loadFromUrls() {
     const bUrl = document.getElementById("batting-url").value.trim();
     const pUrl = document.getElementById("pitching-url").value.trim();
-    if (!bUrl && !pUrl) {
-      alert("野手または投手の公開CSV URLを入力してください。");
-      return;
-    }
     try {
-      document.getElementById("status").textContent = "CSVを読み込み中...";
+      document.getElementById("status").textContent = "最新データを取得中...";
       if (bUrl) {
-        const res = await fetch(bUrl);
-        if (!res.ok) throw new Error("野手CSVの取得に失敗しました");
-        rawBatting = parseCsv(await res.text());
+        const r = await fetch(bUrl);
+        if (!r.ok) throw new Error("野手CSV取得失敗");
+        rawBatting = parseCsv(await r.text());
       }
       if (pUrl) {
-        const res = await fetch(pUrl);
-        if (!res.ok) throw new Error("投手CSVの取得に失敗しました");
-        rawPitching = parseCsv(await res.text());
+        const r = await fetch(pUrl);
+        if (!r.ok) throw new Error("投手CSV取得失敗");
+        rawPitching = parseCsv(await r.text());
       }
       recalcAndRender();
-      document.getElementById("status").textContent = "表示中: Googleスプレッドシート（公開CSV）の最新データ。";
-    } catch (err) {
-      document.getElementById("status").textContent = `読み込みエラー: ${err.message}（公開設定・URLを確認してください）`;
+      document.getElementById("status").textContent = "表示中: Googleスプレッドシート最新データ（野手はOPS順・投手は防御率順が初期値）";
+    } catch (e) {
+      document.getElementById("status").textContent = `読み込みエラー: ${e.message}`;
     }
   }
 
-  // 初期化
   document.getElementById("batting-url").value = DEFAULT_BATTING_CSV_URL;
   document.getElementById("pitching-url").value = DEFAULT_PITCHING_CSV_URL;
-  resetToSample();
-  if (DEFAULT_BATTING_CSV_URL || DEFAULT_PITCHING_CSV_URL) {
-    loadFromUrls();
-  }
+  loadFromUrls();
 </script>
-
 </body>
 </html>
